@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+*.egg
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp
+/tmp/
+*.tmp
+*.swp
+
+# IDE
+.vscode/
+.idea/
+
+# Form state
+wc2026_form_state.json
+/tmp/wc2026_form_state.json
+
+# Analysis output (contain working files, not part of skill)
+analysis/daily/
+tracking/predictions.md
+conclusion.md
+00-总览.md
+data/fifa-rankings.md
+data/odds-tracker.md
+data/team-profiles/
+analysis/framework.md
+analysis/full-schedule.md
+analysis/group-stage.md
+analysis/schedule-venues.md
+analysis/favorites/
+analysis/dark-horses/
+tracking/friendlies.md
+tracking/injuries-news.md
+tracking/qualifiers.md

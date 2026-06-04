@@ -1,0 +1,111 @@
+---
+name: world-cup-2026
+version: 1.1.0
+description: 2026世界杯预测 Skill — 五工具量化引擎 + LLM定性推演 × 交叉验证。
+---
+
+# world-cup-2026
+
+## 0. 五大能力总览
+
+| # | 能力 | 工具 | 状态 |
+|---|------|------|------|
+| 1 | 🧮 **统计模型** | `tools/model.py` | ✅ Poisson×ELO → 胜率 + 最可能比分 |
+| 2 | 💰 **赔率 & Kelly** | `tools/odds_tracker.py` | ✅ 赔率→概率→价值检测→仓位计算 |
+| 3 | 🚑 **实时信息** | `tools/news_monitor.py` | ✅ 天气查询 + 伤病追踪 + 比赛日信息 |
+| 4 | 📊 **回测验证** | `tools/backtest.py` | ✅ 2014/2018/2022 三届 144 场小组赛 |
+| 5 | 🧠 **LLM 定性** | 本 SKILL + Claude | ✅ 阵容拆解 × 对位 × 进程推演 |
+
+### 回测结论
+
+| 届 | 准确率 | Brier Score |
+|------|--------|-------------|
+| 2014 | 64.6% | 0.55 |
+| 2018 | 54.2% | 0.58 |
+| 2022 | 54.2% | 0.61 |
+| **综合** | **57.7%** | **0.58** |
+
+> 纯模型准确率 57.7%（优于随机 33%，但不足以独立投注），**必须搭配 LLM 定性分析使用**。
+
+## 1. 先分流，再执行
+
+收到用户与世界杯预测相关的任务后，判断属于哪种场景：
+
+1. **逐日分析** — 「分析6月X日的比赛」「今天有什么看点」
+   → `workflows/01-daily-analysis.md`
+
+2. **单场预测** — 「巴西vs摩洛哥谁会赢」「预测这场比分」
+   → `workflows/02-single-match.md`
+
+3. **赛事模拟** — 「模拟整个世界杯」「谁会是冠军」
+   → `workflows/03-tournament-sim.md`
+
+## 2. 全局铁律
+
+- **五工具 + LLM 双引擎**：模型给概率基线，赔率给市场参照，回测给置信区间，LLM 给战术解释。缺一不可。
+- **事实优先**：阵容数据以 Wikipedia `2026 FIFA World Cup squads` 页面为准，排名以抽签时（2025年11月）FIFA 排名为准。
+- **可追溯**：每场预测记录模型输出 + 赔率对比 + 定性判断 + 最终结论，赛后回填。
+- **不造数据**：如果某队大名单没有获取到，明确标注「待获取」，不要编造球员信息。
+- **资金纪律**：任何投注建议必须经过 Kelly Criterion 计算，不允许仅凭直觉推荐仓位。
+
+## 3. 工具链详解
+
+### 🧮 `tools/model.py` — 量化预测引擎
+
+```bash
+python3 tools/model.py                    # 默认：开幕日两场
+python3 tools/model.py --match MEX-RSA   # 单场（详细输出含 TOP5 比分概率）
+python3 tools/model.py --all              # 全部 24 场小组赛
+```
+
+原理：FIFA排名→ELO→xG→Poisson模拟→概率分布
+
+### 💰 `tools/odds_tracker.py` — 赔率 & 资金管理
+
+```bash
+python3 tools/odds_tracker.py kelly 0.644 1.55 1000      # Kelly 仓位计算
+python3 tools/odds_tracker.py value 0.55 2.10             # 价值检测
+python3 tools/odds_tracker.py convert 1.80 3.50 4.50      # 赔率→隐含概率
+python3 tools/odds_tracker.py add MEX-RSA 1.55 4.00 6.50  # 手动录入赔率
+```
+
+### 🚑 `tools/news_monitor.py` — 实时信息
+
+```bash
+python3 tools/news_monitor.py weather DALLAS 2026-06-14  # 比赛日天气
+python3 tools/news_monitor.py injuries                    # 伤病汇总
+python3 tools/news_monitor.py report KOR "Son" doubtful  # 记录伤病
+```
+
+### 📊 `tools/backtest.py` — 历史回测
+
+```bash
+python3 tools/backtest.py   # 完整回测报告（144场小组赛）
+```
+
+## 4. 交叉验证规则
+
+每场比赛必须输出：
+
+```
+模型输出:   主胜 64% / 平 20% / 客胜 15% · 最可能 2-0
+赔率参照:   [如有赔率] 隐含 65%/22%/16% → 模型与市场基本一致
+Kelly 建议: [如有赔率] NO BET / Small / Medium / Strong
+定性判断:   [LLM 推演核心逻辑，3-5 句]
+交叉结果:   [一致/分歧] — [说明]
+最终预测:   2-0 墨西哥胜
+```
+
+## 5. 项目文件约定
+
+| 文件 | 位置 | 说明 |
+|------|------|------|
+| 逐日分析 | `analysis/daily/dayN-date.md` | 当天全部比赛深度拆解 |
+| 预测追踪 | `tracking/predictions.md` | 所有预测总表，赛后回填 |
+
+## 6. 数据更新节奏
+
+- 赛前 7 天：基于已公布大名单做首轮预测
+- 赛前 1 天：检查伤病、首发消息、天气，必要时调整
+- 赛后 2h 内：回填实际结果，更新准确率统计
+- 每组末轮前：重算出线形势
