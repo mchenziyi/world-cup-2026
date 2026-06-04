@@ -10,9 +10,28 @@
 
 读取 `analysis/full-schedule.md` 或调用 Wikipedia，找到该日所有比赛。
 
-### Step 2：获取阵容数据
+### Step 2：获取阵容数据 🚨 强制 web_fetch
 
-对每场比赛的两队，从 Wikipedia `2026 FIFA World Cup squads` 页面获取大名单。
+**此步骤不可跳过。严禁凭训练数据记忆编造球员信息。**
+
+对每场比赛的两队，执行 `web_fetch` 到 Wikipedia `2026 FIFA World Cup squads` 页面，锚点到对应小组：
+
+```
+web_fetch("https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_squads#Mexico")
+web_fetch("https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_squads#South_Africa")
+...
+```
+
+**获取后必须验证** — 以下 3 项 checklist 全部通过才能进入 Step 3：
+
+- [ ] 每队至少列出了 3 个真实球员名字（而非泛泛的「核心球员」）
+- [ ] 每个球员的俱乐部名与 Wikipedia 一致（如 Kovář → PSV，非曼联）
+- [ ] 抽查关键球员是否在 Wikipedia 名单中（如 Lozano 不在墨西哥名单、Tau 不在南非名单 → 如果分析中出现了这些名字，立即删除并重新核查）
+
+**如果 web_fetch 失败**：
+- 不得降级为「凭记忆分析」
+- 必须告知用户：「⚠️ 无法获取 [球队名] 最新大名单，该场分析将跳过阵容拆解，仅提供模型数值」
+- 仅输出模型预测，**禁止**写「核心球员」「预计阵型」「关键对位」等未经 Wikipedia 验证的内容
 
 ### Step 3：跑模型
 

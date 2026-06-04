@@ -18,6 +18,13 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+.codegraph/
+
+# Attachments / internal
+.reasonix/attachments/
+
+# Root-level model.py (duplicate of tools/model.py)
+/model.py
 
 # Form state
 wc2026_form_state.json

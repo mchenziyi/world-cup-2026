@@ -16,9 +16,18 @@
 python3 tools/model.py --match XXX-YYY
 ```
 
-### Step 3：获取阵容
+### Step 3：获取阵容 🚨 强制 web_fetch
 
-从 Wikipedia `2026 FIFA World Cup squads` 页面获取两队大名单。
+**此步骤不可跳过。**
+
+对两队执行 `web_fetch` 到 Wikipedia `2026 FIFA World Cup squads` 页面（`#Team_Name` 锚点）。
+
+**必须验证**：
+- [ ] 每个提到的球员名在 Wikipedia 页面上存在
+- [ ] 每个球员的俱乐部与 Wikipedia 一致
+- [ ] 不出现已知幻觉球员（Lozano, Tau 等——详见 SKILL.md §2.5）
+
+**如果 web_fetch 失败** → 仅输出模型数值，不写阵容分析。禁止凭记忆编造。
 
 ### Step 4：LLM 深度推演
 
