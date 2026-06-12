@@ -82,30 +82,30 @@ TEAMS: Dict[str, dict] = {
 }
 
 GROUP_MATCHES = [
-    ("6/11", "MEX", "RSA", "A", 1, True),
-    ("6/11", "KOR", "CZE", "A", 2, False),
-    ("6/12", "CAN", "BIH", "B", 3, False),
-    ("6/12", "USA", "PAR", "D", 4, False),
-    ("6/13", "QAT", "SUI", "B", 8, False),
-    ("6/13", "BRA", "MAR", "C", 7, False),
-    ("6/13", "HAI", "SCO", "C", 5, False),
-    ("6/13", "AUS", "TUR", "D", 6, False),
-    ("6/14", "GER", "CUW", "E", 10, False),
-    ("6/14", "CIV", "ECU", "E", 9, False),
-    ("6/14", "NED", "JPN", "F", 11, False),
-    ("6/14", "SWE", "TUN", "F", 12, False),
-    ("6/15", "BEL", "EGY", "G", 16, False),
-    ("6/15", "IRN", "NZL", "G", 15, False),
-    ("6/15", "ESP", "CPV", "H", 14, False),
-    ("6/15", "KSA", "URU", "H", 13, False),
-    ("6/16", "FRA", "SEN", "I", 17, False),
-    ("6/16", "IRQ", "NOR", "I", 18, False),
-    ("6/16", "ARG", "ALG", "J", 19, False),
-    ("6/16", "AUT", "JOR", "J", 20, False),
-    ("6/17", "POR", "COD", "K", 23, False),
-    ("6/17", "UZB", "COL", "K", 24, False),
-    ("6/17", "ENG", "CRO", "L", 22, False),
-    ("6/17", "GHA", "PAN", "L", 21, False),
+    ("6/11", "MEX", "RSA", "A", 1, True, "阿兹特克"),
+    ("6/11", "KOR", "CZE", "A", 2, False, "Akron"),
+    ("6/12", "CAN", "BIH", "B", 3, False, "BMO Field"),
+    ("6/12", "USA", "PAR", "D", 4, False, "SoFi"),
+    ("6/13", "QAT", "SUI", "B", 8, False, "Levi's"),
+    ("6/13", "BRA", "MAR", "C", 7, False, "MetLife"),
+    ("6/13", "HAI", "SCO", "C", 5, False, "Gillette"),
+    ("6/13", "AUS", "TUR", "D", 6, False, "BC Place"),
+    ("6/14", "GER", "CUW", "E", 10, False, "NRG"),
+    ("6/14", "CIV", "ECU", "E", 9, False, "Lincoln"),
+    ("6/14", "NED", "JPN", "F", 11, False, "AT&T"),
+    ("6/14", "SWE", "TUN", "F", 12, False, "BBVA"),
+    ("6/15", "BEL", "EGY", "G", 16, False, "Lumen"),
+    ("6/15", "IRN", "NZL", "G", 15, False, "SoFi"),
+    ("6/15", "ESP", "CPV", "H", 14, False, "Mercedes-Benz"),
+    ("6/15", "KSA", "URU", "H", 13, False, "Hard Rock"),
+    ("6/16", "FRA", "SEN", "I", 17, False, "MetLife"),
+    ("6/16", "IRQ", "NOR", "I", 18, False, "Gillette"),
+    ("6/16", "ARG", "ALG", "J", 19, False, "Arrowhead"),
+    ("6/16", "AUT", "JOR", "J", 20, False, "Levi's"),
+    ("6/17", "POR", "COD", "K", 23, False, "NRG"),
+    ("6/17", "UZB", "COL", "K", 24, False, "阿兹特克"),
+    ("6/17", "ENG", "CRO", "L", 22, False, "AT&T"),
+    ("6/17", "GHA", "PAN", "L", 21, False, "BMO Field"),
 ]
 
 FORM_STATE_FILE = "/tmp/wc2026_form_state.json"
@@ -243,7 +243,7 @@ def main():
         print(f"model.py v{VERSION} — Dixon-Coles | ρ={RHO} | xG={XG_BASE} | 回测58.3%")
         return
     if "--all" in sys.argv:
-        for date, home, away, group, num, opening in GROUP_MATCHES:
+        for date, home, away, group, num, opening, venue in GROUP_MATCHES:
             if num == 1 or GROUP_MATCHES[num-2][0] != date:
                 print(f"\n{'─'*60}\n  📅 {date}\n{'─'*60}")
             print(f"  M{num:02d} [{group}] {predict_match(home, away, opening).summary()}")
